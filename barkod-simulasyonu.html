@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bip Usta ile barkod okutma</title>
+<meta name="claude:search" content="Çizgi film tarzı, tıklayarak oynanan barkod okutma simülasyonu. Teknisyen karakter klimaya gider, kapağı açılır, DASU mobil ekranında QR kod okutulur ve kaydedilir.">
+<style>
+:root{--bg:#dff1fb;--ink:#12233a;--card:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1b2a;--ink:#eaf3fa;--card:#172a3e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1b2a;--ink:#eaf3fa;--card:#172a3e;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Comic Neue","Trebuchet MS",system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:12px}
+h1{font-size:22px;margin:0 0 8px;text-align:center}
+#say{background:var(--card);border:3px solid #12233a;border-radius:18px;padding:10px 14px;margin:0 0 10px;font-weight:700;min-height:66px}
+.grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}
+svg#sc{flex:1 1 320px;max-width:420px;border:3px solid #12233a;border-radius:16px;background:#fdf0d5}
+#ph{width:290px;background:#f4f6f8;color:#1c2b3a;border:9px solid #111;border-radius:30px;overflow:hidden;min-height:400px;font-family:system-ui,sans-serif}
+.top{color:#0a86c9;background:#fff;text-align:center;font:900 italic 22px system-ui;padding:6px}
+.row{display:flex;gap:6px;padding:6px 8px}
+.row>*{flex:1;min-width:0}
+button{font:inherit;font-weight:600;background:#fff;color:#1c2b3a;border:1px solid #c4d0da;border-radius:7px;padding:8px 4px;cursor:pointer}
+.on{background:#2f7fc1;color:#fff}
+.hot{box-shadow:0 0 0 2px #ff9f1c;animation:hot .8s infinite alternate}
+@keyframes hot{to{box-shadow:0 0 0 4px #ff9f1c}}
+.f{background:#fff;border:1px solid #dde4ea;border-radius:8px;margin:8px;padding:6px 10px}
+.f small{display:block;color:#6a7a89}
+#view{height:220px;margin:8px;background:#444;overflow:hidden;position:relative;touch-action:none;cursor:grab;border-radius:8px}
+#view i{position:absolute;width:30px;height:30px;border:4px solid #fff;pointer-events:none;z-index:2}
+#lab{position:absolute;width:360px;height:200px;background:#fff;color:#111;padding:12px;font:13px/1.8 monospace}
+#qr{position:absolute;left:250px;top:30px;width:70px;height:70px;padding:0;border:0;border-radius:0}
+.scan:after{content:"";position:absolute;left:0;right:0;height:4px;background:#2ee66b;animation:laser .45s infinite alternate}
+@keyframes laser{from{top:30%}to{top:70%}}
+#usta{transform:translateX(-110px);transition:transform 1.8s linear}
+.at #usta{transform:translateX(55px)}
+.leg,#arm,#cover{transition:transform .5s}
+.walk .leg{animation:step .28s infinite alternate;transform-origin:45px 232px}
+.walk .leg+.leg{animation-direction:alternate-reverse}
+@keyframes step{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+#arm{transform-origin:70px 188px}
+.up #arm{transform:rotate(-105deg)}
+#cover{transform-origin:200px 30px;cursor:pointer}
+.open #cover{transform:scaleY(.16)}
+.party #body{animation:jump .45s 5 alternate}
+@keyframes jump{to{transform:translateY(-28px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Bip Usta ile barkod okutma</h1>
+<p id="say" aria-live="polite"></p>
+<div class="grid">
+<svg id="sc" viewBox="0 0 360 300" role="img" aria-label="Teknisyen ve klima">
+<rect y="272" width="360" height="28" fill="#c98d5a"/>
+<g stroke="#12233a" stroke-width="3">
+<rect x="90" y="28" width="230" height="90" rx="14" fill="#e3e8ec"/>
+<rect x="248" y="50" width="62" height="42" fill="#fff" stroke-width="2"/>
+<path d="M254 60h24M254 68h20M254 76h26" stroke-width="2"/>
+<path d="M286 58h16v16h-16zM290 62h4v4h-4zM297 68h3v3h-3z" stroke-width="2" fill="none"/>
+<g id="cover" tabindex="0" role="button" aria-label="Klima kapağını kaldır"><rect x="90" y="28" width="230" height="78" rx="14" fill="#fff"/><path d="M108 92h190" stroke-width="7" stroke-linecap="round"/></g>
+<g id="usta"><g id="body">
+<path class="leg" d="M33 232h14v44H27v-10h6z" fill="#34466b"/>
+<path class="leg" d="M49 232h14v34h6v10H49z" fill="#34466b"/>
+<rect x="20" y="176" width="56" height="62" rx="18" fill="#1b9ad6"/>
+<path d="M21 222h54" stroke="#6b4226" stroke-width="10"/>
+<circle cx="48" cy="148" r="34" fill="#ffcf9f"/>
+<path d="M15 137q3-33 35-30 28 3 30 25l18 4q0 8-12 7z" fill="#0a5fa0"/>
+<circle cx="42" cy="146" r="11" fill="#fff"/><circle cx="68" cy="146" r="11" fill="#fff"/>
+<circle cx="46" cy="147" r="3"/><circle cx="71" cy="147" r="3"/>
+<path d="M38 168q12-10 20 0 10-10 22 0-12 10-22 2-10 8-20-2z" fill="#4a2c17"/>
+<path d="M50 175q9 9 19 0" fill="#b3263a"/>
+<g id="arm"><path d="M68 190l8 36" stroke="#ffcf9f" stroke-width="13" stroke-linecap="round"/><rect x="69" y="218" width="16" height="28" rx="3" fill="#222"/></g>
+</g></g>
+</g>
+</svg>
+<div id="ph"></div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),sc=$('#sc'),ph=$('#ph'),SN='123456T012345';
+let st=0,err=0;
+const say=t=>$('#say').textContent=t;
+const btn=(a,t,c='')=>`<button data-a="${a}" class="${c}">${t}</button>`;
+const fld=(k,v)=>`<div class="f"><small>${k}</small>${v}</div>`;
+let q='';for(let y=0;y<11;y++)for(let x=0;x<11;x++){const corner=(x<4||x>6)&&y<4||x<4&&y>6;if(corner?(x%8!==1&&y%8!==1)||x%8===0||y%8===0:(x*7+y*5+x*y)%3===0)q+=`M${x} ${y}h1v1h-1z`}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.frequency.value=1760;o.connect(c.destination);o.start();o.stop(c.currentTime+.18)}catch(e){}}
+function draw(){
+ let h='<div class="top">DAIKIN</div><div class="row">'+btn('geri','‹ Geri')+btn('dos','Dosyalar')+btn('save','KAYDET',st===6?'hot':'')+'</div><div class="row">'+['Hizm..','Müşt..','Ürün..','Servi..','Deta..'].map((t,i)=>btn('t'+i,t,i===2&&st>2?'on':i===2&&st===2?'hot':'')).join('')+'</div>';
+ if(st<2)h+=fld('Hizmet Tipi','Montaj (002)')+fld('Ürün Ana Grubu','UA001-KLİMA')+(st===0?'<div class="row">'+btn('go','▶ Ustayı klimaya gönder','hot')+'</div>':'');
+ else if(st===2)h+=fld('Randevu','Bugün, montaj')+fld('Durum','Açık');
+ else if(st===4)h+='<div class="f"><b>QrCode</b><small>Etiketi sürükle, QR’ı çerçeveye getir</small></div><div id="view"><div id="lab"><b>DAIKIN EUROPE N.V.</b><br>FTXF42E5V1B<br>2026 / 06 &nbsp; T012345<br>220-240 V~ 50 Hz<br>R32 &nbsp; 4.17 MPa<br>MADE IN TÜRKİYE<button id="qr" aria-label="QR kodu okut"><svg viewBox="-1 -1 13 13"><path d="'+q+'"/></svg></button></div><i style="left:70px;top:60px;border-width:4px 0 0 4px"></i><i style="right:70px;top:60px;border-width:4px 4px 0 0"></i><i style="left:70px;bottom:60px;border-width:0 0 4px 4px"></i><i style="right:70px;bottom:60px;border-width:0 4px 4px 0"></i></div>';
+ else{h+=fld('Ürün Kodu','FTXF42E5V1B')+fld('Barkod No',st>4?SN:'&nbsp;')+'<div class="row">'+btn('qr','Qrcode Oku',st===3?'hot':'')+btn('bar','Barcode Oku')+'</div><div class="row">'+btn('chk',st>5?'CheckSum ✓':'CheckSum Kontrol',st===5?'hot':'')+'</div>';
+  if(st>5)h+=fld('Fatura Tarihi','26/12/2026')+fld('Garanti','Var(VAR)')+fld('Meşguliyet','Yok(YOK)');
+  if(st===7)h+='<div class="row">'+btn('again','↻ Baştan oyna')+'</div>'}
+ ph.innerHTML=h;if(st===4)drag();
+}
+function set(n,t){st=n;say(t);draw()}
+function drag(){
+ const v=$('#view'),l=$('#lab'),w=v.clientWidth,tx=w/2-285,ty=45;
+ let x=-50,y=10,p=null,moved=0;
+ v.querySelectorAll('i').forEach((c,i)=>c.style[i%2?'right':'left']=(w/2-55)+'px');
+ const put=()=>l.style.transform=`translate(${x}px,${y}px)`;put();
+ const hit=()=>{if(st!==4)return;st=4.5;x=tx;y=ty;put();p=null;v.classList.add('scan');say('Okuyorum… kıpırdama!');setTimeout(()=>{beep();set(5,'BİİP! Barkod No kendiliğinden geldi. Şimdi etiketle karşılaştır ve CheckSum Kontrol’e bas.')},1100)};
+ v.onpointerdown=e=>{p=[e.clientX-x,e.clientY-y,e.clientX,e.clientY];moved=0};
+ v.onpointermove=e=>{if(!p)return;moved=Math.hypot(e.clientX-p[2],e.clientY-p[3]);if(moved>5)v.setPointerCapture(e.pointerId);x=e.clientX-p[0];y=e.clientY-p[1];put();if(Math.abs(x-tx)<22&&Math.abs(y-ty)<22)hit()};
+ v.onpointerup=()=>p=null;
+ $('#qr').onclick=()=>{if(moved<6)hit()};
+}
+function lift(){if(st!==1||sc.classList.contains('walk'))return;sc.classList.add('open');set(2,'Ta-daa! Etiket sağ tarafta. Şimdi telefonda “Ürün..” sekmesine dokun.')}
+$('#cover').onclick=lift;
+$('#cover').onkeydown=e=>{if(e.key==='Enter')lift()};
+ph.onclick=e=>{
+ const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+ if(a==='go'){sc.classList.add('at','walk');set(1,'Geliyorum! Alet çantam nerede… neyse, telefon yeter!');setTimeout(()=>{sc.classList.remove('walk');say('Vardım. Önce klimanın ön kapağına dokunup kaldır.')},1900)}
+ else if(a==='t2'&&st===2)set(3,'Cihazın üstünde QR kod var. Hangi düğmeyle okutacaksın?');
+ else if(a==='qr'&&st===3){sc.classList.add('up');set(4,'Kamera açıldı. Elim titriyor, sen nişan al!')}
+ else if(a==='bar'&&st===3){err++;say('Hooop! Barcode Oku kutudaki çubuklu barkod için. Cihazdaki QR’ı okutacağız.')}
+ else if(a==='chk'&&st===5){sc.classList.remove('up');set(6,'Kontrol tamam. Fatura tarihi, garanti ve meşguliyete bak, sonra KAYDET.')}
+ else if(a==='save'&&st===6){beep();sc.classList.add('party');set(7,'KAYDEDİLDİ! Halay zamanı! Hata sayın: '+err)}
+ else if(a==='save'&&st<6){err++;say('Dur dur! Barkodu okutup kontrol etmeden kaydetmek yok.')}
+ else if(a==='again'){sc.classList.remove('at','open','up','party');err=0;set(0,'Selam, ben Bip Usta! Bugün montaj var. Beni klimaya gönder.')}
+};
+set(0,'Selam, ben Bip Usta! Bugün montaj var. Beni klimaya gönder.');
+</script>
+</body>
+</html>

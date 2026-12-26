@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DASU & Bip Usta Eğitim Simülasyonları</title>
+<style>
+:root{--bg:#eef3f7;--card:#fff;--ink:#12233a;--mut:#5b6b80;--line:#cfdbe6;--blue:#0a86c9;--navy:#0d2b4e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1622;--card:#14222f;--ink:#e6eef6;--mut:#9fb0c2;--line:#2c4052;--blue:#1b93d4;--navy:#1a3a63;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:720px;margin:40px auto;padding:0 16px}
+h1{font-size:26px;margin:0 0 8px}
+p.lead{color:var(--mut);margin:0 0 24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--blue)}
+.card h2{margin:0 0 6px;font-size:19px;color:var(--blue)}
+.card p{margin:0;color:var(--mut);font-size:14px}
+.btn{display:inline-block;text-align:center;background:var(--blue);color:#fff;font-weight:700;padding:10px 14px;border-radius:8px;text-decoration:none}
+footer{margin-top:28px;font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Eğitim Simülasyonları</h1>
+<p class="lead">Teknisyen ve servis ekipleri için hazırlanan etkileşimli simülasyonları aşağıdan açabilirsiniz.</p>
+<div class="cards">
+<a class="card" href="barkod-simulasyonu.html">
+  <div>
+    <h2>Bip Usta ile Barkod Okutma</h2>
+    <p>Klima kapağını kaldırma, QR kod okutma, CheckSum kontrolü ve kayıt adımlarını uygulamalı deneyin.</p>
+  </div>
+  <span class="btn">Simülasyonu Aç</span>
+</a>
+<a class="card" href="dasu-simulator.html">
+  <div>
+    <h2>DASU Simülatörü</h2>
+    <p>Çağrı kabul, kapatma, nöbet hakedişi, parça siparişi, barkod çakışması ve rehber alıştırmaları.</p>
+  </div>
+  <span class="btn">Simülasyonu Aç</span>
+</a>
+</div>
+<footer>Tüm dosyalar tek paket halinde çalışır; ek kurulum gerektirmez.</footer>
+</main>
+</body>
+</html>

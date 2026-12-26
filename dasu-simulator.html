@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DASU Simülatörü</title>
+<meta name="claude:search" content="Daikin yetkili servisleri için tıklanabilir DASU eğitim simülasyonu. Çağrı, arıza, montaj, barkod, parça, iade, hakediş ve iletişim konuları örnek ekranlarda denenir. Servis rehberi alıştırması.">
+<style>
+:root{--bg:#eef3f7;--card:#fff;--ink:#12233a;--mut:#5b6b80;--line:#cfdbe6;--blue:#0a86c9;--navy:#0d2b4e;--ok:#1f8a55;--bad:#c63b3b;--tip:#e6f4fc;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1622;--card:#14222f;--ink:#e6eef6;--mut:#9fb0c2;--line:#2c4052;--blue:#1b93d4;--navy:#1a3a63;--ok:#3fbd7f;--bad:#ff7b7b;--tip:#12314a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1622;--card:#14222f;--ink:#e6eef6;--mut:#9fb0c2;--line:#2c4052;--blue:#1b93d4;--navy:#1a3a63;--ok:#3fbd7f;--bad:#ff7b7b;--tip:#12314a;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Arial,sans-serif}
+main{max-width:920px;margin:auto;padding:16px}
+h1{font-size:24px;margin:4px 0 12px}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs select{width:100%;font-weight:700}
+.coach{background:var(--tip);border-left:5px solid var(--blue);padding:10px 14px;margin-bottom:10px}
+.coach small{color:var(--mut);display:block}
+progress{width:100%;height:6px;accent-color:var(--blue)}
+.app{display:grid;grid-template-columns:190px 1fr;background:var(--card);border:1px solid var(--line)}
+.bar{grid-column:1/-1;background:var(--blue);color:#fff;padding:8px 14px;font-weight:700}
+nav{border-right:1px solid var(--line);padding:6px}
+nav button{display:block;width:100%;text-align:left;border:0;margin:2px 0}
+nav .on{background:var(--navy);color:#fff}
+.screen{padding:14px;min-height:330px;min-width:0}
+.head{background:var(--blue);color:#fff;padding:6px 10px;margin-bottom:10px}
+label{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;margin:8px 0}
+label>*{min-width:0}
+.wrong{border:2px solid var(--bad)}
+.go{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700;margin-right:8px}
+#msg{min-height:24px;color:var(--bad);margin:8px 0;font-weight:600}
+.sms{background:var(--navy);color:#fff;border-radius:14px;padding:10px 14px;max-width:270px;margin-bottom:10px}
+@media(max-width:620px){.app{grid-template-columns:1fr}nav{display:flex;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}nav button{width:auto}label{grid-template-columns:1fr;gap:2px}.screen{min-height:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>DASU Simülatörü</h1>
+<div class="tabs" id="tabs"></div>
+<div class="coach" id="coach" aria-live="polite"></div>
+<progress id="bar" value="0" max="1" aria-label="İlerleme"></progress>
+<div class="app">
+<div class="bar">DAIKIN · SOS Servis Sistemi (eğitim ekranı)</div>
+<nav id="nav"></nav>
+<div class="screen" id="screen"></div>
+</div>
+</main>
+<script>
+const MENU=['Gelen Çağrılar','Çağrı Açma','Ek Ödenek','Çağrı Düzelt/Kapat','Toplu Hizmet Formu','Barkod Sorgulama','Servis Bilgileri'];
+const sel=(l,ok,...o)=>({l,ok,o});
+const txt=(l,ok,ph)=>({l,ok,ph});
+const S=[
+{n:'Gelen çağrıyı kabul et',p:'Bölüm 1, sayfa 4',s:[
+ {say:'POD’dan yeni bir montaj çağrısı düştü. 3 saat içinde yanıtlamalısın. Menüden doğru ekranı aç.',menu:'Gelen Çağrılar'},
+ {say:'Çağrıyı incelemek için DETAY’a tıkla.',head:'Gelen Çağrılar: Daikin POD, Montaj, UA001-KLİMA, Örnek Müşteri',btn:'DETAY'},
+ {say:'Randevuya gidebileceksin. İşlem kodunu seç ve kaydet.',head:'İşlem Girişi',f:[sel('İşlem Kodu','Servis Kabul','Servis Ret','Servis Kabul')],btn:'KAYDET'},
+ {say:'Onay mesajını kapat.',head:'Çağrı Merkeze Gönderildi',btn:'Tamam'}]},
+{n:'Onaylı kapatma',p:'Bölüm 3-C, sayfa 8',s:[
+ {say:'Sifon tıkanıklığını giderdin. Çağrıyı kapatacağın ekranı aç.',menu:'Çağrı Düzelt/Kapat'},
+ {say:'Yapılan kontrol, tespit ve işlemi açıklamaya yaz.',head:'Çağrı formu',f:[txt('Açıklama',v=>v.trim().length>=20,'En az 20 karakter')],btn:'KAYDET',hint:['Sifon kontrol edildi, tıkanıklık temizlendi.']},
+ {say:'Öncelikli kapatma yöntemini seç.',head:'Kapatma İşlemleri',f:[sel('SMS Durum','ONAYLI','ONAYSIZ','ONAYLI'),sel('Kapatma Şekli','Normal','Meşguliyet','Normal'),sel('Çözüm Kodu','001 Arıza Giderildi','003 İlk Çalıştırma Yapıldı','001 Arıza Giderildi')],btn:'Kapat'},
+ {say:'Müşteriye SMS geldi. Kodu müşteriden alıp gir.',head:'Doğrulama Kodu',sms:'Müşterinin telefonu: Doğrulama kodunuz 4827',f:[txt('Kod','4827','4 hane')],btn:'Doğrulama Kodu Onayla'}]},
+{n:'Nöbet hakedişi',p:'Bölüm 10, sayfa 30',s:[
+ {say:'Dün (01.11.2026) nöbet tuttun. Hakedişi gireceğin ekranı aç.',menu:'Ek Ödenek'},
+ {say:'Nöbet bilgilerini doldur.',head:'Ek Ödenek',f:[sel('Ana Grubu','UA021-NÖBET','UA001-KLİMA','UA021-NÖBET','UA004-KOMBİ'),sel('Başvuru Nedeni','NÖBET','Diğer','NÖBET'),sel('Ürün Kodu / Adı','NÖBET','FORM','NÖBET'),txt('Açıklama',v=>/01\.11\.2026/.test(v)&&v.toLocaleLowerCase('tr').includes('nöbet tutuldu'),'Tarih ve durum')],btn:'KAYDET',hint:[,,,'01.11.2026 NÖBET TUTULDU']},
+ {say:'Yalnızca nöbet işçiliğini gir.',head:'İşlem Detayları',f:[sel('P/İ/Y','Nöbet','İşçilik','Parça','Nöbet'),sel('P/İ/Y Kodu','NSO0001','MP0001','BM001','NSO0001')],btn:'KAYDET'},
+ {say:'Belge bilgilerini girip formu kapat. Belge No boş ya da sıfır olamaz.',head:'Hizmet Formu',f:[txt('Belge Seri',v=>v.trim()!=='','Örn. XXX'),txt('Belge No',v=>Number(v)>0,'Örn. 1')],btn:'KAPAT',hint:['XXX','1']}]}
+];
+const M=(say,menu)=>({say,menu});
+const Q=(say,head,f,btn='KAYDET',hint)=>({say,head,f,btn,hint});
+const add=(n,p,...s)=>S.push({n,p,s});
+const A=['servishakedis@daikin.com.tr','DasuDestek@daikin.com.tr','cagridestek@daikin.com.tr'];
+add('Arıza çağrısı ve parça siparişi','Bölüm 2, sayfa 6',
+ M('Müşterinin kombisi arızalı. Yeni çağrı açacağın ekranı seç.','Çağrı Açma'),
+ Q('Hizmet tipi ve ana grubu seç.','Hizmet Bilgileri',[sel('Hizmet Tipi','001-Arıza','002-Montaj','001-Arıza','003-İlk Çalıştırma'),sel('Ana Grubu','UA004-KOMBİ','UA001-KLİMA','UA004-KOMBİ')]),
+ Q('Ana kart değişecek. İşçilik ve parça satırlarını gir.','İşlem Detayları',[sel('1. satır P/İ/Y','İşçilik','Parça','İşçilik'),sel('İşçilik kodu','KASI7700','BM001','KASI7700','NSO0001'),sel('2. satır P/İ/Y','Parça','Nöbet','Parça')]),
+ Q('Kaydettin. Parça için son düğme hangisi?','İşlem Detayları',[sel('Düğme','Sipariş Oluştur','İPTAL','Sipariş Oluştur','KAPAT')],'Bas'));
+add('İlk çalıştırma kapatma','Bölüm 3-A, sayfa 7',
+ M('Kombi ilk çalıştırmasını yaptın. Kapatma ekranını aç.','Çağrı Düzelt/Kapat'),
+ Q('İşlem ve işçilik kodunu seç.','İşlem Detayları',[sel('İşlem / Arıza','00900','00001','00900','00907'),sel('İşçilik kodu','KISI4111','MP0001','KISI4111')]),
+ Q('Ne yükleyecek, müşteriye ne anlatacaksın?','Dosyalar ve açıklama',[sel('Dosya','Baca gazı analiz fotoğrafı','Fatura örneği','Baca gazı analiz fotoğrafı'),sel('Müşteriye bilgi','Don koruma ve pompa blokajı','Elektrik çekilmemiştir','Don koruma ve pompa blokajı')]),
+ Q('Kapatma bilgilerini seç.','Kapatma İşlemleri',[sel('Gönderim Durumu','ONAYLI','ONAYSIZ','ONAYLI'),sel('Çözüm Kodu','003 İlk Çalıştırma Yapıldı','001 Arıza Giderildi','003 İlk Çalıştırma Yapıldı')],'KAPAT'));
+add('Klima montajı kapatma','Bölüm 3-B, sayfa 7',
+ M('Split klima montajı bitti. Montaj çağrısının ekranını aç.','Toplu Hizmet Formu'),
+ Q('Ürünleri YENİ KAYIT ile ekle.','Ürün kaydı',[sel('İşlem kodu','00900','0001','00900'),sel('İç ve dış ünite','Ayrı satırlar','Tek satır','Ayrı satırlar')]),
+ Q('500 gram ek gaz ve 2,5 metre ek boru kullandın.','Teknik Değerler Girişi',[txt('Ek gaz (gram)','500','gram'),txt('Bakır boru (metre)','2,5','virgül kullan')],'Onayla'),
+ Q('İç ünite, iç etiket ve dış ünite fotoğrafı yüklendi. Dördüncüsü ne?','Dosyalar',[sel('4. fotoğraf','Dış ünite etiketi','Kumanda','Dış ünite etiketi','Fatura')],'Yükle'),
+ Q('Satırları kapat. Listede hangi durumu görmelisin?','Ürün listesi',[sel('Durum','KAPALI','YENİ','KAPALI')],'KAPAT'));
+add('Başarısız montaj','Bölüm 4, sayfa 9',
+ M('Klima sahada kurulamadı. Montaj çağrısının ekranını aç.','Toplu Hizmet Formu'),
+ Q('Başarısız kapatma bilgilerini gir.','Hizmet Formu',[sel('Meşguliyet','Var','Yok','Var'),sel('İşçilik kodu','BM001','BD0002','BM001','KISI4111'),sel('Kapatma Şekli','Meşguliyet','Normal','Meşguliyet')]),
+ Q('Nedenini ayrıntılı yaz.','Açıklama',[txt('Açıklama',v=>v.trim().length>=20,'En az 20 karakter')],'KAPAT',['Montaj yeri hazır değil, cihaz kurulamadı.']));
+add('Oda termostatı','Bölüm 4, sayfa 10',
+ Q('Termostat ilk çalıştırma kaydını gir.','Hizmet Bilgileri',[sel('Hizmet Tipi','003-İlk Çalıştırma','001-Arıza','003-İlk Çalıştırma'),sel('Ana Grubu','UA40-Kombi Oda Termostadı','UA004-KOMBİ','UA40-Kombi Oda Termostadı')]),
+ Q('Daikin Lan Adaptör arızası bölge sorumlusu desteğiyle giderilemedi.','Arıza süreci',[sel('Sonraki adım','Onayla değişim maili','Merkeze tamire gönder','Onayla değişim maili','DASU’dan sipariş')],'Devam'));
+add('Barkod hatası','Bölüm 5, sayfa 17',
+ Q('“Bayi montaj kaydı girilmiştir” uyarısı çıktı. LRXM35NV1B, seri 188194M040000. Tablo aralığı: 188194M037752 – 188194M048152.','Karar akışı',[sel('İlk adım','Sonuna R ekle','Yeni çağrı aç','Sonuna R ekle','Çağrıyı iptal et')],'Devam'),
+ Q('Yeni seri numarasını yaz (etikete de işle).','Barkod No',[txt('Barkod No','188194M040000R','seri numarası')]),
+ Q('Uyarı hâlâ sürüyor. Bölge sorumlunla birlikte kime yazarsın?','E-posta',[sel('Kime','h.topal@daikin.com.tr',A[2],'h.topal@daikin.com.tr',A[0]),sel('Konu','BARKOD ÇAKIŞMASI','Parça talebi','BARKOD ÇAKIŞMASI')],'Gönder'));
+add('Yedek parça siparişi','Bölüm 6, sayfa 19',
+ Q('Parça kodunu bilmiyorsun, cihaz modeli elinde.','Spare Parts Bank',[sel('Arama yolu','Model Ara','Veri Arama','Model Ara')],'Bul'),
+ Q('Sepete eklemeden önce neye bakarsın?','Parça özellikleri',[sel('Kontrol','Türkiye stok durumu','NPS puanı','Türkiye stok durumu')],'Seç'),
+ Q('87 ile başlayan teslimat numarası oluştu. Sevkiyatı kime sorarsın?','E-posta',[sel('Kime','ypdepo@daikin.com.tr','ypsop@daikin.com.tr','ypdepo@daikin.com.tr','yptedarikplanlama@daikin.com.tr')],'Gönder'));
+add('İade ve teslim alma','Bölüm 7, sayfa 21',
+ M('İade etiketi bitti. Siparişi vereceğin ekranı aç.','Çağrı Açma'),
+ Q('Etiket siparişini doldur.','Çağrı Açma',[sel('Hizmet Tipi','506-FORM','001-Arıza','506-FORM'),sel('P/İ/Y Kodu','AKSES00001','MP0001','AKSES00001'),txt('Miktar',v=>+v>=150&&+v<=600,'adet')],'Sipariş Oluştur',[,,'150']),
+ Q('Garanti içi arızalı parçaları göndereceksin.','İade gönderimi',[sel('Ne zaman','Ayın 1–10’u','Ayın son haftası','Ayın 1–10’u'),sel('Kargo kodu','Yurtiçi 1081236117','Aras 2325854551347','Yurtiçi 1081236117')],'Gönder'),
+ Q('Daikin’den gelen kolide hasar var.','Teslim alma',[sel('İrsaliye','Hasarı üzerine yaz','“Sorunsuz” imzala','Hasarı üzerine yaz')],'İmzala'));
+add('Montaj kiti','Bölüm 8, sayfa 25',
+ Q('1/4-3/8 boru seti ve konsol istiyorsun.','Sipariş',[sel('Boru seti','DKN_INS_SET_1','DKN_INS_SET_2','DKN_INS_SET_1'),sel('Konsol','DKN_INS_KIT_24 ekle','Ek gerekmez','DKN_INS_KIT_24 ekle')],'Sipariş ver'));
+add('Personel ve servis bilgileri','Bölüm 9, sayfa 26',
+ M('Yeni teknisyen işe başladı. Kaydını gireceğin ekranı aç.','Servis Bilgileri'),
+ Q('Split klima grubunda çalışacak. Belgelerini kontrol et.','EĞİTİMLERİ',[sel('İSG eğitimi','En az 16 saat','En az 8 saat','En az 16 saat'),sel('Gaz belgesi','F-Gaz','Gaz Yakıcı','F-Gaz')]),
+ Q('Dükkân adresiniz de değişti.','Adres güncelleme',[sel('Nasıl?','Servis Operasyon’a e-posta','DASU’dan kendin değiştir','Servis Operasyon’a e-posta')],'Gönder'));
+add('Km ve prim hakedişi','Bölüm 10, sayfa 28',
+ Q('Gidiş 51,6 km, dönüş 51,6 km. Kaç km yazarsın?','Km girişi',[txt('Km',v=>v.trim().replace(',','.')==='53.2','sonuç')],'KAYDET',['53,2']),
+ Q('Montaj primi hakedişini oluştur.','Servis Performans Bedeli',[sel('Hizmet Tipi','512-Servis Performans Bedeli','002-Montaj','512-Servis Performans Bedeli'),sel('P/İ/Y Kodu','MP0001','NSO0001','MP0001')]));
+add('DISC ve MyDaikin','Bölüm 11, sayfa 33',
+ Q('Sahada kombi hata kodu gördün.','DISC',[sel('Bölüm','Hata Kodları','Haberler','Hata Kodları')],'Aç'),
+ Q('MyDaikin’e hangi adresle girersin?','MyDaikin',[sel('E-posta','…@daikinservis.com.tr','Kişisel Gmail','…@daikinservis.com.tr')],'Giriş'));
+add('Kime yazacağım?','Bölüm 12, sayfa 35',
+ Q('Her konu için doğru adresi seç.','E-posta',[sel('Hakediş sorusu',A[0],...A),sel('POD çağrısında yanlış telefon',A[2],...A),sel('Tanımsız seri no',A[1],...A)],'Gönder'));
+S.sort((x,y)=>x.p.match(/\d+$/)-y.p.match(/\d+$/));
+let a=0,i=0,err=0;
+const $=id=>document.getElementById(id);
+function el(t,x,c){const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
+function start(n){a=n;i=0;err=0;draw()}
+function next(){i++;draw()}
+function fail(m){err++;$('msg').textContent=m}
+function draw(){
+ const sc=S[a],t=sc.s[i],box=$('screen');
+ const pick=el('select');pick.setAttribute('aria-label','Konu seç');S.forEach((x,n)=>pick.add(new Option((n+1)+'/'+S.length+'  '+x.n,n)));pick.value=a;pick.onchange=()=>start(+pick.value);$('tabs').replaceChildren(pick);
+ $('bar').value=i/sc.s.length;
+ $('coach').replaceChildren(el('strong',t?t.say:'Tamamlandı. Hata sayısı: '+err),el('small',t?`Adım ${i+1}/${sc.s.length}. Rehberde: ${sc.p}`:`Ayrıntı: ${sc.p}`));
+ $('nav').replaceChildren(...MENU.map(m=>{const b=el('button',m,t&&t.head&&sc.s[0].menu===m?'on':'');b.onclick=()=>{if(t&&t.menu){m===t.menu?next():fail('Bu ekran değil. Rehberde '+sc.p+' bölümüne bak.')}};return b}));
+ box.replaceChildren();
+ const msg=el('div');msg.id='msg';msg.setAttribute('role','alert');
+ if(!t){const b=el('button',a<S.length-1?'Sonraki senaryo':'Baştan başla','go');b.onclick=()=>start((a+1)%S.length);box.append(el('h2',err?'İşlem tamam':'Hatasız tamamladın'),b);return}
+ if(t.menu){box.append(el('p','Soldaki (telefonda üstteki) menüden bir ekran seç.'),msg);return}
+ box.append(el('div',t.head,'head'));
+ if(t.sms)box.append(el('div',t.sms,'sms'));
+ const inputs=(t.f||[]).map(f=>{const l=el('label'),c=el(f.o?'select':'input');
+  if(f.o)['Seçiniz',...f.o].forEach(o=>c.add(new Option(o,o==='Seçiniz'?'':o)));else c.placeholder=f.ph;
+  l.append(el('span',f.l),c);box.append(l);return c});
+ const go=el('button',t.btn,'go');
+ go.onclick=()=>{let bad=[];inputs.forEach((c,k)=>{const f=t.f[k],ok=typeof f.ok==='function'?f.ok(c.value):c.value.trim()===f.ok;c.classList.toggle('wrong',!ok);if(!ok)bad.push(f.l)});
+  bad.length?fail('Kontrol et: '+bad.join(', ')+'. Takıldıysan “Göster”e bas.'):next()};
+ box.append(go);
+ if(t.f){const h=el('button','Göster');h.onclick=()=>inputs.forEach((c,k)=>{c.value=(t.hint&&t.hint[k])||t.f[k].ok});box.append(h)}
+ box.append(msg);
+}
+start(0);
+</script>
+</body>
+</html>
